@@ -84,3 +84,15 @@ def test_missing_architecture_or_version_is_an_error(tmp_path):
         run(tmp_path, FakeRegistry(NEW["index"], NEW["x86_64"], NEW["arm64"], NEW["version"], arm=False), "--write")
     with pytest.raises(RuntimeError, match="does not say its MikoPBX version"):
         run(tmp_path, FakeRegistry(NEW["index"], NEW["x86_64"], NEW["arm64"], "latest"), "--write")
+
+
+def test_redirect_to_another_host_drops_the_token():
+    """Docker Hub redirects blobs to signed storage URLs; sending the bearer token there makes the storage answer 400."""
+    import urllib.request
+    handler = image_update._NoAuthElsewhere()
+    request = urllib.request.Request("https://registry-1.docker.io/v2/mikopbx/mikopbx/blobs/sha256:x",
+                                     headers={"Accept": "application/octet-stream", "Authorization": "Bearer t"})
+    away = handler.redirect_request(request, None, 307, "Temporary Redirect", {}, "https://storage.example/blob?X-Amz-Signature=s")
+    assert "Authorization" not in away.headers and away.get_header("Accept") == "application/octet-stream"
+    same = handler.redirect_request(request, None, 307, "Temporary Redirect", {}, "https://registry-1.docker.io/v2/other")
+    assert same.get_header("Authorization") == "Bearer t"
