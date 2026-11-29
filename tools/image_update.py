@@ -19,6 +19,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 BASE = pathlib.Path(__file__).resolve().parent.parent
@@ -27,6 +28,25 @@ INDEX_TYPES = "application/vnd.oci.image.index.v1+json, application/vnd.docker.d
 MANIFEST_TYPES = "application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json"
 ARCHITECTURES = {"amd64": "x86_64", "arm64": "arm64"}
 DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+
+
+class _NoAuthElsewhere(urllib.request.HTTPRedirectHandler):
+    """Follow redirects, but never carry the registry token to another host.
+
+    Docker Hub answers a blob request with a redirect to a CDN or object-storage URL that is already signed. urllib copies
+    every header to the new request, and the storage refuses a request signed twice: HTTP 400 (seen on 2026-11-28, when
+    the config blob of the x86_64 manifest was served from such storage)."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new is not None and urllib.parse.urlsplit(newurl).netloc != urllib.parse.urlsplit(req.full_url).netloc:
+            for name in [name for name in new.headers if name.lower() == "authorization"]:
+                del new.headers[name]
+            new.unredirected_hdrs.pop("Authorization", None)
+        return new
+
+
+_OPENER = urllib.request.build_opener(_NoAuthElsewhere)
 
 
 class DockerHub:
@@ -44,7 +64,7 @@ class DockerHub:
         request = urllib.request.Request(url, headers={"Accept": accept, "Authorization": f"Bearer {self.token}"})
         for attempt in range(4):
             try:
-                with urllib.request.urlopen(request, timeout=30) as response:
+                with _OPENER.open(request, timeout=30) as response:
                     return response.headers.get("Docker-Content-Digest"), response.read(4_000_000)
             except urllib.error.HTTPError as error:
                 # Docker Hub answers 429 to anonymous clients now and then (seen on 2026-10-27).
