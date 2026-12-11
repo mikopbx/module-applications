@@ -1,0 +1,16 @@
+schema_version: 1
+module_id: ModuleMessengerHub
+name: Messenger notifications
+description: >-
+  Collects events from MikoPBX and installed modules (missed calls, voicemail,
+  PBX status, Local STT, AI Supervisor) and sends notifications to Telegram and
+  MAX by configurable rules.
+repo: https://github.com/excla1mmm/ModuleMessengerHub
+commit: "829b5a150bcc187af4ce51178938c9ad786317f4"
+license: GPL-3.0-or-later
+support_email: "ebek@miko.ru"
+maintainers: [excla1mmm]
+compatibility:
+  min_pbx_version: "2025.1.1"
+  max_pbx_version: null
+  architectures: [x86_64, arm64]
