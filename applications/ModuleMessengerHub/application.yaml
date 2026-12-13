@@ -6,7 +6,7 @@ description: >-
   PBX status, Local STT, AI Supervisor) and sends notifications to Telegram and
   MAX by configurable rules.
 repo: https://github.com/excla1mmm/ModuleMessengerHub
-commit: "829b5a150bcc187af4ce51178938c9ad786317f4"
+commit: "de8fc84b3c21f3e05424b8b992353b4b09e75f11"
 license: GPL-3.0-or-later
 support_email: "ebek@miko.ru"
 maintainers: [excla1mmm]
