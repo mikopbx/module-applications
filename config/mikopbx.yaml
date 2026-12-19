@@ -8,13 +8,13 @@
 config_version: 1
 
 images:
-  - version: "2026.9.5"
+  - version: "2026.11.1"
     image: docker.io/mikopbx/mikopbx
-    tag: "2026.9.5"
-    digest: sha256:54fa4c732a3cb6327798d18b4cb811083eeeaae5fda23ac58c494c81fb557e36
+    tag: "2026.11.1"
+    digest: sha256:2ca79dce4bb770a378b7f75cd6d6d341577b6e91c6ab3bbb511fe8aee2dcf45d
     platforms:
-      x86_64: sha256:6326b3502a77484c97a5c7df18f9e73b57275373100117a00de23824f0e87337
-      arm64: sha256:a6042e05910954ab195f32bebe789b2ab48b3b560a2284d914bcd3b00b220d6e
+      x86_64: sha256:868b61d2cafe6002c9754ff5db2161a1b71fc9b17171f8c29c27cfc974308152
+      arm64: sha256:275cef8f1990ecd9d1bbe067cf2e8bd8bb5c683e3291b75a449d77c8118cfd7b
 
 # Limits for the MikoPBX container that runs the module.
 container:
